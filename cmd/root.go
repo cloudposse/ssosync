@@ -91,7 +91,7 @@ func Handler(ctx context.Context, event events.CodePipelineEvent) (string, error
 
 		if err != nil {
 			// notify codepipeline and mark its job execution as Failure
-			log.Fatalf(errors.Wrap(err, "Notifying CodePipeline and mark its job execution as Failure").Error())
+			log.Fatal(errors.Wrap(err, "Notifying CodePipeline and mark its job execution as Failure"))
 			jobID := event.CodePipelineJob.ID
 			if len(jobID) == 0 {
 				panic("CodePipeline Job ID is not set")
@@ -106,7 +106,7 @@ func Handler(ctx context.Context, event events.CodePipelineEvent) (string, error
 			}
 			_, cplErr := cpl.PutJobFailureResult(cplFailure)
 			if cplErr != nil {
-				log.Fatalf(errors.Wrap(err, "Failed to update CodePipeline jobID status").Error())
+				log.Fatal(errors.Wrap(err, "Failed to update CodePipeline jobID status"))
 			}
 			return "Failure", err
 		} else {
@@ -121,13 +121,13 @@ func Handler(ctx context.Context, event events.CodePipelineEvent) (string, error
 			}
 			_, cplErr := cpl.PutJobSuccessResult(cplSuccess)
 			if cplErr != nil {
-				log.Fatalf(errors.Wrap(err, "Failed to update CodePipeline jobID status").Error())
+				log.Fatal(errors.Wrap(err, "Failed to update CodePipeline jobID status"))
 			}
 			return "Success", nil
 		}
 	} else {
 		if err != nil {
-			log.Fatalf(errors.Wrap(err, "Notifying Lambda and mark this execution as Failure").Error())
+			log.Fatal(errors.Wrap(err, "Notifying Lambda and mark this execution as Failure"))
 			return "Failure", err
 		} else {
 			return "Success", nil
@@ -178,18 +178,18 @@ func initConfig() {
 
 	for _, e := range appEnvVars {
 		if err := viper.BindEnv(e); err != nil {
-			log.Fatalf(errors.Wrap(err, "cannot bind environment variable").Error())
+			log.Fatal(errors.Wrap(err, "cannot bind environment variable"))
 		}
 	}
 
 	if err := viper.Unmarshal(&cfg); err != nil {
-		log.Fatalf(errors.Wrap(err, "cannot unmarshal config").Error())
+		log.Fatal(errors.Wrap(err, "cannot unmarshal config"))
 	}
 
 	if viper.GetString("google_credentials_json") != "" {
 		err := os.WriteFile("/tmp/credentials.json", []byte(viper.GetString("google_credentials_json")), 0600)
 		if err != nil {
-			log.Fatalf(errors.Wrap(err, "cannot write credentials.json").Error())
+			log.Fatal(errors.Wrap(err, "cannot write credentials.json"))
 		}
 	}
 
@@ -213,37 +213,37 @@ func configLambda() {
 	if cfg.LoadAwsSecretManagerSecrets {
 		unwrap, err := secrets.GoogleAdminEmail(os.Getenv("GOOGLE_ADMIN"))
 		if err != nil {
-			log.Fatalf(errors.Wrap(err, "cannot read config: GOOGLE_ADMIN").Error())
+			log.Fatal(errors.Wrap(err, "cannot read config: GOOGLE_ADMIN"))
 		}
 		cfg.GoogleAdmin = unwrap
 
 		unwrap, err = secrets.GoogleCredentials(os.Getenv("GOOGLE_CREDENTIALS"))
 		if err != nil {
-			log.Fatalf(errors.Wrap(err, "cannot read config: GOOGLE_CREDENTIALS").Error())
+			log.Fatal(errors.Wrap(err, "cannot read config: GOOGLE_CREDENTIALS"))
 		}
 		cfg.GoogleCredentials = unwrap
 
 		unwrap, err = secrets.SCIMAccessToken(os.Getenv("SCIM_ACCESS_TOKEN"))
 		if err != nil {
-			log.Fatalf(errors.Wrap(err, "cannot read config: SCIM_ACCESS_TOKEN").Error())
+			log.Fatal(errors.Wrap(err, "cannot read config: SCIM_ACCESS_TOKEN"))
 		}
 		cfg.SCIMAccessToken = unwrap
 
 		unwrap, err = secrets.SCIMEndpointURL(os.Getenv("SCIM_ENDPOINT"))
 		if err != nil {
-			log.Fatalf(errors.Wrap(err, "cannot read config: SCIM_ENDPOINT").Error())
+			log.Fatal(errors.Wrap(err, "cannot read config: SCIM_ENDPOINT"))
 		}
 		cfg.SCIMEndpoint = unwrap
 
 		unwrap, err = secrets.Region(os.Getenv("REGION"))
 		if err != nil {
-			log.Fatalf(errors.Wrap(err, "cannot read config: REGION").Error())
+			log.Fatal(errors.Wrap(err, "cannot read config: REGION"))
 		}
 		cfg.Region = unwrap
 
 		unwrap, err = secrets.IdentityStoreID(os.Getenv("IDENTITY_STORE_ID"))
 		if err != nil {
-			log.Fatalf(errors.Wrap(err, "cannot read config: IDENTITY_STORE_ID").Error())
+			log.Fatal(errors.Wrap(err, "cannot read config: IDENTITY_STORE_ID"))
 		}
 		cfg.IdentityStoreID = unwrap
 	} else {
